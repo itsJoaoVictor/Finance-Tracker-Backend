@@ -308,8 +308,11 @@ public class TransacaoService {
                     throw new LimiteInsuficienteException("Limite de crédito insuficiente.");
                 }
 
-                // Determinar o mês de referência inicial com base na data da compra
-                LocalDate mesReferenciaInicial = calcularMesReferenciaFatura(cartao, request.data());
+                // Determinar o mês de referência inicial: usa o informado explicitamente (se houver)
+                // ou calcula automaticamente com base na data da compra e no dia de fechamento do cartão.
+                LocalDate mesReferenciaInicial = request.mesReferenciaInicial() != null
+                        ? request.mesReferenciaInicial().withDayOfMonth(1)
+                        : calcularMesReferenciaFatura(cartao, request.data());
 
                 int totalParcelas = request.totalParcelas() != null ? request.totalParcelas() : 1;
                 BigDecimal valorParcela = valorTotalCompra.divide(BigDecimal.valueOf(totalParcelas), 2, RoundingMode.HALF_EVEN);

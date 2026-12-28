@@ -764,10 +764,6 @@ public class ContaPagarService {
         }
 
         ContaPagarModelo modelo = o.getModelo();
-        if (meio == MeioPagamento.CARTAO && modelo.getTipo() == TipoContaPagar.PARCELADO) {
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
-                    "Contas parceladas/financiamento só podem ser pagas via conta bancária (boleto).");
-        }
 
         String sufixoMes = o.getNumeroParcela() != null && modelo.getTotalParcelas() != null
                 ? String.format(" (%d/%d - %s)", o.getNumeroParcela(), modelo.getTotalParcelas(), o.getMesReferencia().format(MES_ANO_FMT))
@@ -803,6 +799,10 @@ public class ContaPagarService {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "cartaoId é obrigatório para pagamento com cartão.");
             }
             findCartaoDoUsuario(req.cartaoId(), usuario.getId());
+            int totalParcelas = req.totalParcelas() != null && req.totalParcelas() >= 1 ? req.totalParcelas() : 1;
+            LocalDate mesPrimeiraFatura = req.mesPrimeiraFatura() != null
+                    ? req.mesPrimeiraFatura().withDayOfMonth(1)
+                    : null;
             TransacaoCriacaoRequest criacaoReq = new TransacaoCriacaoRequest(
                     descricao,
                     req.valorPago(),
@@ -812,10 +812,11 @@ public class ContaPagarService {
                     req.cartaoId(),
                     modelo.getCategoria().getId(),
                     req.dataPagamento(),
-                    1,
+                    totalParcelas,
                     List.of(),
                     null,
-                    null
+                    null,
+                    mesPrimeiraFatura
             );
             TransacaoResponse trResp = transacaoService.criar(criacaoReq);
             transacaoSalva = transacaoRepository.findById(trResp.id())

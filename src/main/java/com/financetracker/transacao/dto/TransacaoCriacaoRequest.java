@@ -18,5 +18,24 @@ public record TransacaoCriacaoRequest(
     @Min(1) @Max(96) Integer totalParcelas,
     List<UUID> tagIds,
     UUID metaOrigemId,
-    UUID metaDestinoId
-) {}
+    UUID metaDestinoId,
+    LocalDate mesReferenciaInicial
+) {
+    public TransacaoCriacaoRequest(
+        String descricao,
+        BigDecimal valor,
+        String tipo,
+        UUID contaOrigemId,
+        UUID contaDestinoId,
+        UUID cartaoId,
+        UUID categoriaId,
+        LocalDate data,
+        Integer totalParcelas,
+        List<UUID> tagIds,
+        UUID metaOrigemId,
+        UUID metaDestinoId
+    ) {
+        this(descricao, valor, tipo, contaOrigemId, contaDestinoId, cartaoId, categoriaId,
+             data, totalParcelas, tagIds, metaOrigemId, metaDestinoId, null);
+    }
+}
